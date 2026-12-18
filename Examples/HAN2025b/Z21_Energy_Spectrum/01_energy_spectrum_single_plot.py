@@ -10,7 +10,7 @@ from Q01_Plot.L00_tools import getplotpath, quickset
 from Q01_Plot.C00_cfg_for_cases import colors, linewidths
 from ZZZ_Result_Manager.G01_result_manager import ResultManager as RM
 import numpy as np
-from ZZZ_Result_Manager.A01_cases import cases, cases_f, cases_select, case_labels
+from ZZZ_Result_Manager.A01_cases import cases, cases_select_f, cases_select, cases_select_labels
 from mpl_toolkits.axes_grid1.inset_locator import inset_axes, mark_inset
 from ZZZ_Result_Manager.A01_cases import cases_select
 from Z21_Energy_Spectrum.G01_energy_spectrum import EnergySpectrum as ES
@@ -20,7 +20,7 @@ from Z21_Energy_Spectrum.G02_model_spectrum import k53_line as k53
 quickset()
 nrows = 1
 ncols = 2
-fig = PlotFigure(nrows=nrows, ncols=ncols, figsize=(14,4), right_legend=True, hspace=0.5, wspace=0.6, panel_offset=(-0.2,1.1))
+fig = PlotFigure(nrows=nrows, ncols=ncols, figsize=(32,8), right_legend=True, hspace=0.5, wspace=0.6, panel_offset=(-0.2,1.1))
 ','
 
 ps = PS(1,200,1)
@@ -30,24 +30,24 @@ E_pope = ps.model_spectrum(k_pope)
 
 fig_id = 0
 for case_id, case in enumerate(cases_select):
-    es = ES(case)
+    es = ES(cases_select_f[case_id])
     es.load()
-    rm = RM(cases[case_id])
+    rm = RM(case)
     eps = rm.result_table.get(3)['eps']
     eta = rm.result_table.get(3)['eta']
     kinetic_viscosity = rm.result_table.get(3)['kinetic_viscosity']
     x = es.wavenumber_xdir*eta
     y = es.spec_xdir[0]/(kinetic_viscosity**(5/4) * eps**(1/4))
-    fig.plot(fig_id,x,y, color=colors[case_id], label= case_labels[case_id])
+    fig.plot(fig_id,x,y, color=colors[case_id], label= cases_select_labels[case_id])
 
 x,y = k53(1.1e-2,1e0,2e3)
 fig.plot(fig_id,x,y, color='k')
 
 fig_id = 1
 for case_id, case in enumerate(cases_select):
-    es = ES(case)
+    es = ES(cases_select_f[case_id])
     es.load()
-    rm = RM(cases[case_id])
+    rm = RM(case)
     eps = rm.result_table.get(3)['eps']
     eta = rm.result_table.get(3)['eta']
     kinetic_viscosity = rm.result_table.get(3)['kinetic_viscosity']
@@ -68,5 +68,5 @@ for fig_id in range(2):
     fig.set_panel_label(fig_id)
 
 fig.set_margins(right=0.93)
-fig.legend(bbox_to_anchor=(0.8,0.5))
+fig.legend(bbox_to_anchor=(-0.5,0.5))
 fig.save(getplotpath()+"/energy_spectrum.png")
