@@ -26,7 +26,7 @@ quickset()
 # main
 # region
 
-cases = ['Case01XY_Z0_Ethanol', 'Case02', 'Case03', 'Case04', 'Case05', 'Case06']
+cases = ['Case01', 'Case02', 'Case03', 'Case04', 'Case05', 'Case06']
 filter_range = 8
 
 data_handler = WriteHandler(['x(mm)','u_avg(m/s)','err_u_avg(m/s)','-err_u_avg(m/s)'])

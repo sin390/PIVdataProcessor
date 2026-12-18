@@ -11,6 +11,7 @@ import numpy as np
 import inspect
 import matplotlib.pyplot as plt
 import matplotlib.gridspec as gridspec
+import scienceplots
 
 
 def quickset():
@@ -41,11 +42,11 @@ def quickset():
         # ---------------------------
         # Font sizes (visually matched to your example)
         # ---------------------------
-        "font.size": 18,        # base
-        "axes.labelsize": 18,   # axis labels
+        "font.size": 20,        # base
+        "axes.labelsize": 22,   # axis labels
         "xtick.labelsize": 18,
         "ytick.labelsize": 18,
-        "legend.fontsize": 18,
+        "legend.fontsize": 20,
 
         # ---------------------------
         # Lines and spines
