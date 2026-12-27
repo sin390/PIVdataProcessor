@@ -8,4 +8,4 @@
 
 from pivdataprocessor.L01_base import PIVDataProcessorBase as pBase 
 
-pBase.create_case('Case01XY_Z0_Ethanol',159,99)
+pBase.create_case('Case01XY_Z12_Ethanol',159,99)

@@ -124,11 +124,6 @@ class PlotFigure:
         r = index // self.ncols
         c = index % self.ncols
         return self.axes[r][c]
-    
-    def get_ax(self, index: int):
-        r = index // self.ncols
-        c = index % self.ncols
-        return self.axes[r][c]    
 
     def _next_color(self):
         c = self.default_colors[self._ci % len(self.default_colors)]
@@ -199,8 +194,7 @@ class PlotFigure:
 
         # full line
         ln, = ax.plot(x, y, color=color, marker=marker, label=label, **kw)
-        if capthick == None:
-            capthick = elinewidth
+
         # sparse errorbars
         if (yerr is not None) or (xerr is not None):
             if indices is not None:
@@ -445,100 +439,6 @@ class PlotFigure:
                 fontsize=fontsize,
             )
 
-    def legend_bottom(
-            self,
-            *,
-            ncol=4,
-            y=0.08,
-            x=0.5,
-            handlelength=2.5,
-            handletextpad=0.6,
-            labelspacing=0.4,
-            columnspacing=2.0,
-            fontsize=None,
-            rowmajor=True,
-        ):
-            """
-            Deterministic bottom legend (horizontal, multi-column),
-            drawn in FIGURE coordinates via fig.legend.
-
-            Independent of ax_legend: works whether or not a legend
-            column was reserved. Place it in the bottom margin you
-            already reserved via subplots_adjust(bottom=...).
-
-            Parameters
-            ----------
-            ncol : int
-                Number of columns (entries per row).
-            x, y : float
-                Anchor point in figure coordinates. The legend is centered
-                on (x, y) via loc='center'. Lower y moves it toward the
-                bottom edge; keep it inside the reserved bottom margin.
-            handlelength : float
-                Length of legend handles.
-            handletextpad : float
-                Spacing between handle and text.
-            labelspacing : float
-                Vertical spacing between legend rows.
-            columnspacing : float
-                Horizontal spacing between columns.
-            fontsize : float or None
-                Legend font size.
-            rowmajor : bool
-                If True, entries fill row-major (1,2,3,4 / 5,6,7,8).
-                Matplotlib fills column-major, so handles/labels are
-                reordered to achieve a row-major look.
-            """
-            if not self.legend_handles:
-                return
-
-            handles = list(self.legend_handles)
-            labels  = list(self.legend_labels)
-
-            if rowmajor:
-                handles, labels = self._reorder_rowmajor(handles, labels, ncol)
-
-            # Remove any previous figure-level legend to stay deterministic
-            # (mirrors the cla() reset used in the right-column legend path).
-            if getattr(self, "_bottom_legend", None) is not None:
-                try:
-                    self._bottom_legend.remove()
-                except Exception:
-                    pass
-
-            self._bottom_legend = self.fig.legend(
-                handles,
-                labels,
-                loc="center",
-                bbox_to_anchor=(x, y),
-                ncol=ncol,
-                frameon=False,
-                borderaxespad=0.0,
-                handlelength=handlelength,
-                handletextpad=handletextpad,
-                labelspacing=labelspacing,
-                columnspacing=columnspacing,
-                fontsize=fontsize,
-            )
-
-    @staticmethod
-    def _reorder_rowmajor(handles, labels, ncol):
-        """
-        Reorder so that matplotlib's column-major fill yields a
-        row-major visual order (1,2,3,4 / 5,6,7,8 ...).
-        """
-        n = len(handles)
-        if n == 0 or ncol <= 1:
-            return handles, labels
-        nrow = -(-n // ncol)  # ceil division
-        order = []
-        for c in range(ncol):
-            for r in range(nrow):
-                idx = r * ncol + c
-                if idx < n:
-                    order.append(idx)
-        return [handles[i] for i in order], [labels[i] for i in order]
-
     def add_legend_inside(self, loc="best", handlelength=2.5, fontsize=9):
         for r in range(self.nrows):
             for c in range(self.ncols):
@@ -550,93 +450,62 @@ class PlotFigure:
                 )
 
     def add_legend_bottom_rowmajor_manual(
-                self,
-                *,
-                ncol=4,
-                x=0.5,
-                y=0.03,
-                xpad=0.06,
-                ypad=0.05,
-                handlelength=0.04,
-                textpad=0.01,
-                linewidth=1.5,
-                fontsize=9,
-        ):
-            """
-            Manually draw a row-major legend with global (x, y) anchor
-            in figure coordinates.
-            - Row-major order: 1,2,3,4 / 5,6,7...
-            - Draw a short line segment with ONE marker at its center.
-            - Linestyle (including offset + dash tuples) is preserved verbatim
-            from the original handle.
-            """
-            from matplotlib.lines import Line2D
-            handles = getattr(self, "legend_handles", [])
-            labels  = getattr(self, "legend_labels", [])
-            n = min(len(handles), len(labels))
-            if n == 0:
-                return
-            fig = self.fig
-            # (x, y) is the center of the first row
-            x0 = x - (ncol - 1) * xpad / 2
-            y0 = y
-            for i in range(n):
-                h   = handles[i]
-                lab = labels[i]
-                r = i // ncol  # row-major
-                c = i % ncol
-                xx = x0 + c * xpad
-                yy = y0 - r * ypad
-                # Style from original handle (works for Line2D)
-                color     = h.get_color() if hasattr(h, "get_color") else "k"
-                linestyle = h.get_linestyle() if hasattr(h, "get_linestyle") else "-"
-                marker    = h.get_marker() if hasattr(h, "get_marker") else "None"
-                mfc = h.get_markerfacecolor() if hasattr(h, "get_markerfacecolor") else color
-                mec = h.get_markeredgecolor() if hasattr(h, "get_markeredgecolor") else color
-                ms  = h.get_markersize() if hasattr(h, "get_markersize") else 6.0
-                mew = h.get_markeredgewidth() if hasattr(h, "get_markeredgewidth") else 0.8
-                # Capture explicit dash offset + sequence to guarantee verbatim
-                # reproduction of tuple-form linestyles, e.g. (6, (19, 3)).
-                dash_offset, dash_seq = None, None
-                if hasattr(h, "get_dashes"):
-                    try:
-                        dash_offset, dash_seq = h.get_dashes()
-                    except Exception:
-                        dash_offset, dash_seq = None, None
-                # 3 points -> marker only at middle point
-                xL = xx - handlelength
-                xM = xx - handlelength / 2
-                xR = xx
-                line = Line2D(
-                    [xL, xM, xR],
-                    [yy, yy, yy],
+        self,
+        *,
+        ncol=4,
+        x=0.5,
+        y=0.03,
+        xpad=0.06,
+        ypad=0.05,
+        handlelength=0.04,
+        textpad=0.01,
+        linewidth=1.5,
+        fontsize=9,
+    ):
+        """
+        Manually draw a row-major legend with global (x, y) anchor
+        in figure coordinates.
+        """
+        handles = self.legend_handles
+        labels  = self.legend_labels
+        n = len(handles)
+        if n == 0:
+            return
+
+        fig = self.fig
+
+        # 以 (x, y) 为“第一行中心”
+        x0 = x - (ncol - 1) * xpad / 2
+        y0 = y
+
+        for i, (h, lab) in enumerate(zip(handles, labels)):
+            r = i // ncol   # 行优先
+            c = i % ncol
+
+            xx = x0 + c * xpad
+            yy = y0 - r * ypad
+
+            # legend 线段
+            fig.lines.append(
+                h.__class__(
+                    [xx - handlelength, xx],
+                    [yy, yy],
                     transform=fig.transFigure,
-                    color=color,
-                    linestyle=linestyle,
-                    linewidth=linewidth,
-                    marker=marker,
-                    markevery=[1],            # ONLY at the middle point
-                    markersize=ms,
-                    markerfacecolor=mfc,
-                    markeredgecolor=mec,
-                    markeredgewidth=mew,
-                    solid_capstyle="butt",
+                    color=h.get_color(),
+                    linestyle=h.get_linestyle(),
+                    linewidth=linewidth
                 )
-                # Restore the exact dash pattern (offset + on/off sequence)
-                # in case get_linestyle() collapsed it to an alias.
-                if dash_seq is not None:
-                    line.set_dashes(dash_seq)
-                    if dash_offset is not None:
-                        line.set_linestyle((dash_offset, tuple(dash_seq)))
-                fig.lines.append(line)
-                fig.text(
-                    xx + textpad,
-                    yy,
-                    lab,
-                    ha="left",
-                    va="center",
-                    fontsize=fontsize,
-                )
+            )
+
+            # legend 文本
+            fig.text(
+                xx + textpad, yy,
+                lab,
+                ha="left",
+                va="center",
+                fontsize=fontsize
+            )
+
     # -------------------------
     # save/show (STRICT SIZE)
     # -------------------------

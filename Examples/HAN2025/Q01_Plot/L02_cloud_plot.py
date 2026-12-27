@@ -258,6 +258,7 @@ class CloudFigure:
         linestyles="solid",
         alpha=1.0,
         iftran=True,
+        clabel_kw=None,
         zorder=8,
         **kw
     ):
@@ -279,6 +280,7 @@ class CloudFigure:
             zorder=zorder,
             **kw
         )
+        if clabel_kw is not None: ax.clabel(cs, **clabel_kw)
         return cs
 
     # -----------------------------------------------------

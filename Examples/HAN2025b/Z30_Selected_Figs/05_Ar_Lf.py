@@ -16,7 +16,7 @@ import ZZZ_Result_Manager.A01_cases as A01
 from Z23_Shear_Layer.G01_shear_layer import ShearLayer as SL
 from ZZZ_Result_Manager.G01_result_manager import ResultManager as RM
 
-figformat = ".png"
+figformat = ".pdf"
 fig_path = getplotpath()
 result_fig = f"{fig_path}/05_Ar_Lf"
 quickset()
@@ -24,15 +24,15 @@ quickset()
 fig = PlotFigure(
     nrows=1,
     ncols=1,
-    figsize=(31, 9),      # cm, physical size is sacred
+    figsize=(31, 10),      # cm, physical size is sacred
     figsize_unit="cm",
     panel_fontsize= 20,
     panel_offset=(-0.12,1.06),
     right_legend=True,     # reserve legend column
-    left=0.33,
-    right=0.77,
+    left=0.3,
+    right=0.85,
     bottom=0.20,
-    top=0.85,
+    top=0.9,
     wspace=0.5,
     dpi=600
 )
@@ -56,10 +56,10 @@ for case_id, case in enumerate(A01.cases_select):
 
 
 
-fig.set_axis(0,xlim=(0,90),ylim=(0,8),minor_yticks=1)
+fig.set_axis(0,xlim=(0,90),ylim=(0,6),yticks=[0,2,4,6],minor_yticks=1,xticks=[0,20,40,60,80])
 # fig.set_axis(1,xlim=(10,40),ylim=(0,3))
 
-fig.set_label(0,xlabel=r'$L_f/\eta$')
+fig.set_label(0,xlabel=r'$L_F/\eta$')
 fig.set_label(0,ylabel=r'$A_R$',labelpad= 15)
 # ---------------------------
 # legend (ONLY in reserved column)

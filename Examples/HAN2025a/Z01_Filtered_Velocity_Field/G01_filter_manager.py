@@ -47,7 +47,7 @@ class FilterManager(GT):
                 pBase.base_load_data_all(run_id,frame_id)
                 for i in (0,1):
                     tmp_U[i] = self.nan_gaussian_filter(pBase.U[i],(sigma_in_dx, sigma_in_dx), truncate = truncate)
-                    avg_U_cal.add_point(tmp_U)
+                avg_U_cal.add_point(tmp_U)
         avg_U = avg_U_cal.get_mean()
     
         for run_id in range(len(pBase.frame_numbers_in_runs)):

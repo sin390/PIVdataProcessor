@@ -24,15 +24,15 @@ quickset()
 fig = PlotFigure(
     nrows=1,
     ncols=1,
-    figsize=(31, 10),      # cm, physical size is sacred
+    figsize=(31, 9),      # cm, physical size is sacred
     figsize_unit="cm",
     panel_fontsize= 20,
     panel_offset=(-0.16,1.06),
     right_legend=True,     # reserve legend column
-    left=0.33,
-    right=0.73,
+    left=0.3,
+    right=0.78,
     bottom=0.18,
-    top=0.85,
+    top=0.92,
     wspace=0.6,
     dpi=600
 )

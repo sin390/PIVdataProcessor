@@ -20,6 +20,11 @@ from pivdataprocessor.A01_toolbox import nanmean_filter2d
 
 cases = ['Case01', 'Case02', 'Case03', 'Case04', 'Case05', 'Case06']
 
+mycolors = ['#000000', '#FF0000',
+             '#0000FF', '#008000',
+               '#FF8000', '#FF00FF',
+                 '#e377c2', '#7f7f7f',
+                   '#bcbd22', '#17becf']
 # -------------------------------------------------------------------------
 # region
 fig_path = getplotpath()
@@ -38,15 +43,17 @@ xlables = [r'$x~(\mathrm{mm})$',r'$x~(\mathrm{mm})$']
 ylables = [r'$\xi$',r'$\eta$']
 
 figtitles = ['xi-x','eta-x']
-ylims = [(0,0.3),(0,0.3)]
-xlims = [(-60,60),(-60,60)]
+ylims = [(0,0.33),(0,0.33)]
+xlims = [(-4,4),(-4,4)]
 xticks = [
-    [-50,0,50],
-    [-50,0,50]
+    [-4,-2,0,2,4],
+    [-4,-2,0,2,4]
 ]
-figformat = '.pdf'
+figformat = '.jpg'
 cases_title = ['Case 1', 'Case 2', 'Case 3', 'Case 4', 'Case 5', 'Case 6', 'Mori et al.']
 mycolors[6] = 'k'
+
+M=12
 
 for axes_number in range(len(figs)):
     ax = axess[axes_number][0]
@@ -82,24 +89,27 @@ for case_number in range(len(cases)):
     central_x, central_y = pBase.CaseInfo.Central_Position_Grid
     left,right = pBase.CaseInfo.Effective_Range[0]
     bottom,up = pBase.CaseInfo.Effective_Range[1]
-    errorbar_x,_ = pBase.pos_mm_to_index_list([-25,0,25],[0,0,0])
+    x_list = [5*i-35 for i in range(18)]
+    y_list = [0 for i in range(18)]
+    errorbar_x,_ = pBase.pos_mm_to_index_list(x_list,y_list)
 
     'fig1'
     plot_x = pBase.X[0][left:right,central_y]
     plot_y = invariant_xi[left:right,central_y]
-    axess[0][0].plot(plot_x, plot_y,  color = mycolors[case_number], label = f'{cases_title[case_number]}')
+    axess[0][0].plot(plot_x/M, plot_y, linewidth=0.5, color = mycolors[case_number], label = f'{cases_title[case_number]}')
 
     'fig2'
     plot_x = pBase.X[0][left:right,central_y]
     if cases[case_number] == 'Mori465':
         plot_x = plot_x - pBase.X[0][central_x,central_y]
     plot_y = invariant_eta[left:right,central_y]
-    axess[1][0].plot(plot_x, plot_y,  color = mycolors[case_number], label = f'{cases_title[case_number]}')
+    axess[1][0].plot(plot_x/M, plot_y, linewidth=0.5, color = mycolors[case_number],
+                     antialiased=False, label = f'{cases_title[case_number]}')
     err_x = [pBase.X[0][xi,central_y] for xi in errorbar_x]
     err_y = [invariant_eta[xi, central_y] for xi in errorbar_x]
     yerr = [eta_uncertainty[xi, central_y]/2 for xi in errorbar_x]
-    axess[1][0].errorbar(err_x, err_y, yerr=yerr, fmt='none', linestyle='none', color=mycolors[case_number],
-                        capsize=2, elinewidth=0.5, markersize=2)    
+    axess[1][0].errorbar(np.array(err_x)/M, err_y, yerr=yerr, fmt='none', linestyle='none', color=mycolors[case_number],
+                        capsize=2, elinewidth=0.5,capthick=0.5, markersize=2)    
     print(f'Case: {cases[case_number]}, uu_avg: {np.nanmean(rs.uu[left:right, bottom:up]):.3f}')
     print(f'Case: {cases[case_number]}, vv_avg: {np.nanmean(rs.vv[left:right, bottom:up]):.3f}')
     print(f'Case: {cases[case_number]}, kt_avg: {np.nanmean(rs.k2[left:right, bottom:up]):.3f}')
@@ -118,5 +128,5 @@ for fig_id in range(len(figs)):
     fig.subplots_adjust(wspace=0.4, hspace=0.5)
     fig.legend(handles, labels, loc='center left', bbox_to_anchor=(0.67, 0.5), borderaxespad=0)
     fig = figs[fig_id]
-    fig.savefig(fig_path + '/' + figtitles[fig_id] + figformat, format=figformat[1:])
+    fig.savefig(fig_path + '/' + figtitles[fig_id] + figformat, format=figformat[1:], dpi=2400)
 plt.clf()       

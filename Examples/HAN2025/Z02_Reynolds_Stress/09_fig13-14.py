@@ -15,7 +15,7 @@ from pivdataprocessor.A01_toolbox import nanmean_filter2d
 from pivdataprocessor.A02_pltcfg import quickset, getplotpath, myaxconfig, mycolors, generatefiglist
 from G01_reynolds_stress import ReynoldsStress as RS
 
-cases = ['Case01XY_Z0_Ethanol', 'Case02', 'Case03', 'Case04', 'Case05', 'Case06']
+cases = ['Case01', 'Case02', 'Case03', 'Case04', 'Case05', 'Case06']
 
 # -------------------------------------------------------------------------
 # region

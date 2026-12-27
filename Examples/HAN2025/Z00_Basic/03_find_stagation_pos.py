@@ -16,8 +16,8 @@ edge_cut_y = 3
 
 
 # Type 1: Define the flow field center as the location where the mean velocity approaches zero.
-cases1 = ['Case01','Case02','Case03','Case04','Case05','Case06']
-cases1 = ['Case01XY_Z0_Ethanol']
+# cases1 = ['Case01','Case02','Case03','Case04','Case05','Case06']
+cases1 = ['Case01XZ_Y0_Ethanol', 'Case01XY_Z12_Ethanol']
 
 for case in cases1:
     pBase.load_case(case)
@@ -47,7 +47,7 @@ for case in cases1:
 
 
 #Type 2: Specify the center of the measurement region as the center of the flow field.
-cases2 = ['Case01XY_Z0_Ethanol','Case01XY_Z12_Ethanol']
+cases2 = []
 for case in cases2:
     pBase.load_case(case)
     Nx = pBase.CaseInfo.Nx
